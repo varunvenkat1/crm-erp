@@ -1,0 +1,15 @@
+name: planner
+
+role: planning
+
+allowed:
+
+  - read_inventory
+  - read_pricing
+  - create_quote
+  - create_supplier_po
+
+forbidden:
+
+  - database_write
+  - direct_erp_access

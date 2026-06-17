@@ -1,0 +1,81 @@
+import sys
+from pathlib import Path
+
+# Add core workspace coordinates explicitly to global search pathways
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+from generator.loaders.artifact_loader import load_all_enterprise_artifacts
+from generator.graph.state import GenerationState
+from generator.graph.generation_graph import orchestration_app
+
+def execute_factory_run():
+    print("====================================================================")
+    print("🚀 INITIALIZING ARTIFACT-DRIVEN ENTERPRISE SOFTWARE FACTORY")
+    print("====================================================================\n")
+    
+    # Establish target specification arrays
+    target_task = "tasks/T001.md"
+    target_skill = "skills/sales/create_quote.yaml"
+    target_domain = "domains/sales.yaml"
+    target_contract = "contracts/quote-api.yaml"
+    
+    # 1. Gather architecture blueprints
+    payload = load_all_enterprise_artifacts(
+        task_file=target_task,
+        skill_file=target_skill,
+        domain_file=target_domain,
+        contract_file=target_contract
+    )
+    
+    # 2. Build initialized pipeline state properties
+    state_input = {
+        "requirement_id": "REQ-101",
+        "task_id": "T001",
+        "constitution": payload["constitution"],
+        "functional_requirements": payload["functional_requirements"],
+        "security_requirements": payload["security_requirements"],
+        "rag_requirements": payload["rag_requirements"],
+        "memory_requirements": payload["memory_requirements"],
+        "agentops_requirements": payload["agentops_requirements"],
+        "llmops_requirements": payload["llmops_requirements"],
+        "finops_requirements": payload["finops_requirements"],
+        "domain_spec": payload["domain_spec"],
+        "skill_spec": payload["skill_spec"],
+        "contract_spec": payload["contract_spec"],
+        "task_spec": payload["task_spec"],
+        "generated_code": {},
+        "generated_tests": {},
+        "validation_errors": [],
+        "retry_count": 0,
+        "max_retries": 3,
+        "status": "PENDING",
+        "metrics_history": []
+    }
+    
+    # 3. Stream state graph transactions
+    output_state = orchestration_app.invoke(state_input)
+    
+    # 4. Generate system execution analytics
+    print("\n====================================================================")
+    print("📊 ENTERPRISE FACTORY METRICS & FINOPS ACCOUNTING LEDGER")
+    print("====================================================================")
+    print(f"Target Requirement Context ID : {output_state.get('requirement_id')} ({output_state.get('task_id')})")
+    print(f"Operational Build Status     : {output_state.get('status')}")
+    print(f"Total Self-Correction Cycles : {output_state.get('retry_count')}")
+    
+    # Guard against nested dictionary formatting structures safely via access patterns
+    metrics_ledger = output_state.get('metrics_history', [])
+    cumulative_cost = sum(float(run.get('total_cost_usd', 0.0)) for run in metrics_ledger)
+    cumulative_time_ms = sum(int(run.get('latency_ms', 0)) for run in metrics_ledger)
+    
+    print(f"Aggregated Inference Cost    : ${cumulative_cost:.5f} USD")
+    print(f"Total Engineering Build Time : {cumulative_time_ms / 1000:.2f} seconds")
+    print("--------------------------------------------------------------------\n")
+    
+    if output_state.get('status') == "PASS":
+        print("🎉 Success! Verified production assets written to your active tree cleanly.")
+    else:
+        print("🚨 Code compilation halted due to persistent validation failures.")
+
+if __name__ == "__main__":
+    execute_factory_run()

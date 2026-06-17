@@ -1,0 +1,45 @@
+name: resolve_account_contact
+
+version: 1.0
+
+description: Resolve customer account and contact from inbound email
+
+permissions:
+  - crm:read
+
+inputs:
+  email:
+    type: string
+
+outputs:
+  account_id:
+    type: uuid
+  contact_id:
+    type: uuid
+  status:
+    type: string
+
+reads:
+  - crm.account
+  - crm.contact
+
+writes: []
+
+approval_required: false
+
+audit: true
+
+traceability:
+  requirements:
+    - REQ-001
+
+llm_config:
+  provider: "openai"
+  default_model: "gpt-4o-mini"
+  fallback_model: "gpt-4o"
+  temperature: 0.0
+  max_tokens: 1000
+  budget_cap_per_call_usd: 0.02
+  logging:
+    trace_platform: "langfuse" # Connects directly to your LLMOps monitoring tool
+    log_raw_prompt: true

@@ -1,0 +1,21 @@
+name: read_pricing
+version: 1.0
+description: Evaluates precise item cost metrics across context-specific custom pricing grids
+permissions:
+  - sales:read
+inputs:
+  trace_id: string
+  tenant_id: string
+  customer_id: uuid
+  sku: string
+outputs:
+  base_unit_price: number
+  contractual_discount_percentage: number
+reads:
+  - sales.pricing_matrix
+writes: []
+approval_required: false
+audit: true
+traceability:
+  requirements:
+    - REQ-SALES-001

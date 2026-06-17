@@ -1,0 +1,21 @@
+name: read_inventory
+
+version: 1.0
+
+permissions:
+  - inventory:read
+
+inputs:
+  sku:
+    type: string
+
+outputs:
+  available_qty:
+    type: integer
+
+reads:
+  - inventory.stock
+
+writes: []
+
+audit: true

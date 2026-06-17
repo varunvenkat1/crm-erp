@@ -1,0 +1,10 @@
+domain: workflow
+description: Reactive event-driven state orchestration pipeline for Email-to-Cash processing
+aggregates:
+  - ProcessPipeline
+  - ExecutionTrace
+events:
+  - PipelineTriggered
+  - StepValidated
+  - PipelineHalted
+  - CashFinalized

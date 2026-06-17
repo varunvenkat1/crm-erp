@@ -1,0 +1,51 @@
+from langgraph.graph import StateGraph, END
+from generator.graph.state import GenerationState
+from generator.nodes.core_nodes import code_generator, test_generator, test_runner
+
+# 1. Initialize the State Graph using the authoritative schema
+workflow = StateGraph(GenerationState)
+
+# 2. Register operational node execution logic
+workflow.add_node("code_generator", code_generator)
+workflow.add_node("test_generator", test_generator)
+workflow.add_node("test_runner", test_runner)
+
+# 3. Establish deterministic sequence links
+workflow.set_entry_point("code_generator")
+workflow.add_edge("code_generator", "test_generator")
+workflow.add_edge("test_generator", "test_runner")
+
+# 4. Define the Agentic Self-Healing Router Evaluator
+def routing_evaluation_gate(state: GenerationState) -> str:
+    """
+    Evaluates execution quality metrics. Transitions to deployment termination (END) 
+    on positive evaluation, or routes back for self-healing loops if retries remain.
+    """
+    # Defensive casting to handle variable LangGraph state serialization wrappers
+    current_status = getattr(state, "status", "FAIL")
+    current_retry = getattr(state, "retry_count", 0)
+    max_allowed_retries = getattr(state, "max_retries", 3)
+
+    if current_status == "PASS":
+        print("🏁 [Router Gate] Structural evaluation benchmarks passed. Exiting graph loop.")
+        return END
+    
+    if current_retry < max_allowed_retries:
+        print(f"🔄 [Router Gate] Verification failures identified. Self-healing loop activated: Attempt {current_retry + 1}/{max_allowed_retries}.")
+        return "code_generator"
+    
+    print("🚨 [Router Gate] Critical healing budget depleted. Halting execution pipeline for engineering intervention.")
+    return END
+
+# 5. Connect conditional validation edges
+workflow.add_conditional_edges(
+    "test_runner",
+    routing_evaluation_gate,
+    {
+        "code_generator": "code_generator",
+        END: END
+    }
+)
+
+# 6. Compile the engine into a production-ready application context
+orchestration_app = workflow.compile()

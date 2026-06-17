@@ -1,0 +1,12 @@
+domain: crm
+
+aggregates:
+  - Lead
+  - Account
+  - Contact
+  - Opportunity
+
+events:
+  - LeadCreated
+  - LeadConverted
+  - OpportunityCreated

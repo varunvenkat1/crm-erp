@@ -1,0 +1,10 @@
+domain: rag
+description: Enterprise Knowledge Management Graph and Semantic Vector Search Engine
+aggregates:
+  - KnowledgeChunk
+  - EntityNode
+  - ContextPackage
+events:
+  - VectorIndexed
+  - EntityLinked
+  - ContextCompiled

@@ -1,0 +1,21 @@
+name: create_sales_order
+
+version: 1.0
+
+permissions:
+  - sales:create
+
+inputs:
+  quote_id:
+    type: uuid
+
+outputs:
+  sales_order_id:
+    type: uuid
+
+writes:
+  - sales.sales_order
+
+approval_required: false
+
+audit: true

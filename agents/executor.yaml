@@ -1,0 +1,9 @@
+name: executor
+
+role: execution
+
+rules:
+
+  - skill_only_execution
+  - audit_required
+  - authorization_required

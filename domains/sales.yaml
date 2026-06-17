@@ -1,0 +1,10 @@
+domain: sales
+
+aggregates:
+  - Quote
+  - SalesOrder
+
+events:
+  - QuoteCreated
+  - QuoteApproved
+  - SalesOrderCreated

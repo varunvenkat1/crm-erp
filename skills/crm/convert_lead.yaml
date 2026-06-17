@@ -1,0 +1,22 @@
+name: convert_lead
+version: 1.0
+description: Upgrades a lead to account/contact status following baseline validation checks
+permissions:
+  - crm:write
+inputs:
+  trace_id: string
+  tenant_id: string
+  lead_id: uuid
+outputs:
+  account_id: uuid
+  contact_id: uuid
+reads:
+  - crm.lead
+writes:
+  - crm.account
+  - crm.contact
+approval_required: false
+audit: true
+traceability:
+  requirements:
+    - REQ-CRM-003

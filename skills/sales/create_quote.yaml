@@ -1,0 +1,28 @@
+name: create_quote
+
+version: 1.0
+
+permissions:
+  - sales:create
+
+inputs:
+  customer_id:
+    type: uuid
+
+  items:
+    type: array
+
+outputs:
+  quote_id:
+    type: uuid
+
+writes:
+  - sales.quote
+
+approval_required: false
+
+audit: true
+
+traceability:
+  requirements:
+    - REQ-101

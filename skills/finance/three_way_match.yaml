@@ -1,0 +1,30 @@
+name: three_way_match
+
+version: 1.0
+
+permissions:
+  - finance:validate
+
+inputs:
+  po_id:
+    type: uuid
+
+  grn_id:
+    type: uuid
+
+  invoice_id:
+    type: uuid
+
+outputs:
+  match_result:
+    type: string
+
+reads:
+  - procurement.po
+  - inventory.grn
+  - finance.invoice
+
+writes:
+  - finance.match
+
+audit: true

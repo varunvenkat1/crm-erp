@@ -1,0 +1,9 @@
+domain: inventory
+
+aggregates:
+  - Inventory
+  - Reservation
+
+events:
+  - InventoryReserved
+  - InventoryReleased

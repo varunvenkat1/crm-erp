@@ -1,0 +1,18 @@
+openapi: 3.0.0
+
+info:
+  title: Sales Order API
+  version: 1.0
+
+paths:
+
+  /sales-orders:
+
+    post:
+
+      summary: Create Sales Order
+
+      responses:
+
+        '201':
+          description: Sales Order Created

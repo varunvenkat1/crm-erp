@@ -1,0 +1,190 @@
+import os
+import time
+import re
+import subprocess
+import tempfile
+import sys
+from pathlib import Path
+from langchain_openai import ChatOpenAI
+from generator.graph.state import GenerationState
+
+# Instantiate foundational enterprise engine profile
+llm = ChatOpenAI(model="gpt-4o", temperature=0)
+
+# Verified FinOps Cost Vector Baselines (2026 pricing paradigms)
+INPUT_COST_PER_TOKEN = 5.0 / 1_000_000
+OUTPUT_COST_PER_TOKEN = 15.0 / 1_000_000
+
+def _calculate_metrics(node_name: str, response, runtime_ms: int) -> dict:
+    usage = response.response_metadata.get("token_usage", {})
+    p_tokens = usage.get("prompt_tokens", 0)
+    c_tokens = usage.get("completion_tokens", 0)
+    cost = (p_tokens * INPUT_COST_PER_TOKEN) + (c_tokens * OUTPUT_COST_PER_TOKEN)
+    return {
+        "node_name": node_name,
+        "prompt_tokens": p_tokens,
+        "completion_tokens": c_tokens,
+        "total_cost_usd": cost,
+        "latency_ms": runtime_ms
+    }
+
+def _clean_and_parse_markdown_files(text: str) -> dict:
+    files = {}
+    pattern = r"--- START FILE:\s*([^\s-]+)\s*---(.*?)--- END FILE ---"
+    matches = re.findall(pattern, text, re.DOTALL)
+    for path, content in matches:
+        clean_content = content.strip()
+        # Clean out non-deterministic LLM markdown wrapper sequences
+        clean_content = re.sub(r"^```python\s*|^```\s*", "", clean_content, flags=re.MULTILINE)
+        clean_content = re.sub(r"```$", "", clean_content, flags=re.MULTILINE)
+        files[path.strip()] = clean_content.strip()
+    return files
+
+def code_generator(state: GenerationState) -> dict:
+    print(f"🤖 [Node: Code Generator] Initiating synthesis loop. Iteration step: {state.retry_count}")
+    
+    error_log_prompt = ""
+    if state.validation_errors:
+        error_log_prompt = f"\n\n🚨 CRITICAL ERROR FEEDBACK FROM PREVIOUS RUN:\n" + "\n".join(state.validation_errors)
+        
+    prompt = f"""
+    You are a Principal Enterprise Software Architect. Generate pure, production-grade logic modules matching this layout exactly.
+    
+    SYSTEM GOVERNANCE & CONSTITUTION:
+    {state.constitution}
+    
+    CORE TARGET ARCHITECTURE METRICS:
+    {state.functional_requirements}
+    {state.security_requirements}
+    {state.rag_requirements}
+    {state.memory_requirements}
+    
+    CROSS-CUTTING METRIC RESTRICTIONS (FINOPS, AGENTOPS):
+    {state.agentops_requirements}
+    {state.finops_requirements}
+    
+    DOMAIN CONTRACT: {state.domain_spec}
+    EXECUTION SKILL CONTRACT: {state.skill_spec}
+    INTERFACE CONTRACT / OPENAPI: {state.contract_spec}
+    ASSIGNED JIRA WORKFLOW TASK SPECIFICATION: {state.task_spec}
+    {error_log_prompt}
+    
+    Instructions:
+    Generate only the files specified in the JIRA work task. Use Python 3.11, FastAPI, and Pydantic v2.
+    Implement structural multi-tenant tenant_id isolation processing filters, error catches, and authorization checks.
+    
+    Output layout convention:
+    --- START FILE: src/domain/quote.py ---
+    # Production Code Only
+    --- END FILE ---
+    """
+    
+    start_time = time.time()
+    response = llm.invoke(prompt)
+    latency = int((time.time() - start_time) * 1000)
+    
+    metric = _calculate_metrics("Code Generator", response, latency)
+    parsed_files = _clean_and_parse_markdown_files(response.content)
+    
+    return {
+        "generated_code": parsed_files,
+        "metrics_history": state.metrics_history + [metric]
+    }
+
+def test_generator(state: GenerationState) -> dict:
+    print("🤖 [Node: Test Generator] Synthesizing comprehensive Pytest coverage suites...")
+    
+    prompt = f"""
+    You are an Expert QA Automation Engineer. Write complete, high-coverage runnable pytest code targeting these components:
+    {state.generated_code}
+    
+    Ensure coverage handles basic execution paths, data boundary validation violations, and ensures multi-tenant context filters are checked.
+
+    Output layout convention:
+    --- START FILE: tests/unit/test_quote.py ---
+    # Test Code Only
+    --- END FILE ---
+    """
+    
+    start_time = time.time()
+    response = llm.invoke(prompt)
+    latency = int((time.time() - start_time) * 1000)
+    
+    metric = _calculate_metrics("Test Generator", response, latency)
+    parsed_tests = _clean_and_parse_markdown_files(response.content)
+    
+    return {
+        "generated_tests": parsed_tests,
+        "metrics_history": state.metrics_history + [metric]
+    }
+
+def test_runner(state: GenerationState) -> dict:
+    print("⚙️ [Node: Test Runner] Materializing virtual build environment sandboxes...")
+    
+    # Enterprise Sandbox Isolation: Use dynamic temp context to protect environment files
+    with tempfile.TemporaryDirectory(prefix="agent_factory_") as temp_workspace:
+        workspace_path = Path(temp_workspace)
+        
+        # Hydrate generated application source trees
+        for rel_path, code_body in state.generated_code.items():
+            target_file = workspace_path / rel_path
+            target_file.parent.mkdir(parents=True, exist_ok=True)
+            target_file.write_text(code_body, encoding="utf-8")
+            
+            # Form package namespace parameters
+            current_dir = target_file.parent
+            while current_dir != workspace_path:
+                (current_dir / "__init__.py").touch(exist_ok=True)
+                current_dir = current_dir.parent
+
+        # Hydrate corresponding test definitions
+        test_file_paths = []
+        for rel_path, test_body in state.generated_tests.items():
+            target_test = workspace_path / rel_path
+            target_test.parent.mkdir(parents=True, exist_ok=True)
+            target_test.write_text(test_body, encoding="utf-8")
+            test_file_paths.append(str(target_test))
+            
+            current_dir = target_test.parent
+            while current_dir != workspace_path:
+                (current_dir / "__init__.py").touch(exist_ok=True)
+                current_dir = current_dir.parent
+
+        if not test_file_paths:
+            return {
+                "status": "FAIL",
+                "validation_errors": state.validation_errors + ["No tests were synthesized by the test node."],
+                "retry_count": state.retry_count + 1
+            }
+
+        # Configure path structures dynamically to align packages seamlessly during isolated evaluation
+        execution_env = os.environ.copy()
+        execution_env["PYTHONPATH"] = os.pathsep.join([str(workspace_path), execution_env.get("PYTHONPATH", "")])
+
+        # Execute test suites safely out-of-process
+        execution_result = subprocess.run(
+            [sys.executable, "-m", "pytest", test_file_paths[0]],
+            capture_output=True,
+            text=True,
+            env=execution_env
+        )
+
+        if execution_result.returncode == 0:
+            print("✅ Success! Generated system models passed code validation runs.")
+            
+            # Persist successful implementation artifacts to disk safely
+            root_workspace = Path(__file__).resolve().parents[2]
+            for rel_path, valid_code in state.generated_code.items():
+                dest = root_workspace / rel_path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(valid_code, encoding="utf-8")
+                
+            return {"status": "PASS"}
+        else:
+            print("❌ Validation exceptions surfaced during pipeline code execution runs.")
+            error_details = f"Stdout:\n{execution_result.stdout}\nStderr:\n{execution_result.stderr}"
+            return {
+                "status": "FAIL",
+                "validation_errors": state.validation_errors + [error_details],
+                "retry_count": state.retry_count + 1
+            }

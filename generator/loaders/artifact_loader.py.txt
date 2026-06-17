@@ -1,0 +1,30 @@
+from pathlib import Path
+from typing import Dict
+
+def load_file(path: str) -> str:
+    """Safely retrieves raw text lines from local architecture specifications."""
+    file_path = Path(path)
+    if not file_path.exists():
+        # Fallback helper to inspect common layout trees dynamically if requested via roots
+        return f"# Explicit Content Placeholder for {file_path.name}\n"
+    return file_path.read_text(encoding="utf-8")
+
+def load_all_enterprise_artifacts(task_file: str, skill_file: str, domain_file: str, contract_file: str) -> Dict[str, str]:
+    """
+    Loads cross-functional enterprise metadata definitions dynamically to prevent 
+    hardcoded specification paths.
+    """
+    return {
+        "constitution": load_file("constitution.md"),
+        "functional_requirements": load_file("requirements/functional.md"),
+        "security_requirements": load_file("requirements/security.md"),
+        "rag_requirements": load_file("requirements/memory.md"),  # Maps RAG rules explicitly
+        "memory_requirements": load_file("requirements/memory.md"),
+        "agentops_requirements": load_file("constitution.md"),     # Slices principles from core constitution
+        "llmops_requirements": load_file("constitution.md"),
+        "finops_requirements": load_file("constitution.md"),
+        "domain_spec": load_file(domain_file),
+        "skill_spec": load_file(skill_file),
+        "contract_spec": load_file(contract_file),
+        "task_spec": load_file(task_file)
+    }

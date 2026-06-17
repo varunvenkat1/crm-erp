@@ -1,0 +1,24 @@
+name: create_supplier_po
+
+version: 1.0
+
+permissions:
+  - procurement:create
+
+inputs:
+  sku:
+    type: string
+
+  quantity:
+    type: integer
+
+outputs:
+  po_id:
+    type: uuid
+
+writes:
+  - procurement.po
+
+approval_required: true
+
+audit: true

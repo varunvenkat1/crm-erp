@@ -1,0 +1,20 @@
+name: create_opportunity
+version: 1.0
+description: Generates a pipeline opportunity tracking object tied to a specific sales account
+permissions:
+  - crm:write
+inputs:
+  trace_id: string
+  tenant_id: string
+  account_id: uuid
+  estimated_value: number
+outputs:
+  opportunity_id: uuid
+reads: []
+writes:
+  - crm.opportunity
+approval_required: false
+audit: true
+traceability:
+  requirements:
+    - REQ-CRM-004

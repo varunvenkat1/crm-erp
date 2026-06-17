@@ -1,0 +1,22 @@
+openapi: 3.0.0
+
+info:
+  title: Quote API
+  version: 1.0
+
+paths:
+
+  /quotes:
+
+    post:
+
+      summary: Create Quote
+
+      requestBody:
+
+        required: true
+
+      responses:
+
+        '201':
+          description: Quote Created

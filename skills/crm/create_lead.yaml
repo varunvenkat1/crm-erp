@@ -1,0 +1,27 @@
+name: create_lead
+version: 1.0
+description: Records structural parameters of unverified incoming commercial prospects
+permissions:
+  - crm:write
+inputs:
+  trace_id: string
+  tenant_id: string
+  email: string
+  company_name: string
+  intent_summary: string
+outputs:
+  lead_id: uuid
+  status: string
+reads: []
+writes:
+  - crm.lead
+approval_required: false
+audit: true
+traceability:
+  requirements:
+    - REQ-CRM-002
+llm_config:
+  provider: openai
+  default_model: gpt-4o-mini
+  fallback_model: gpt-4o
+  temperature: 0.0

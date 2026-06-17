@@ -1,0 +1,30 @@
+name: approve_quote
+
+version: 1.0
+
+permissions:
+  - sales:approve
+
+inputs:
+  quote_id:
+    type: uuid
+
+outputs:
+  approval_status:
+    type: string
+
+writes:
+  - sales.quote
+
+approval_rules:
+  amount_gt_500000:
+    manager_approval: true
+
+  discount_gt_10:
+    manager_approval: true
+
+audit: true
+
+traceability:
+  requirements:
+    - REQ-102

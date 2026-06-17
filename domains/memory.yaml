@@ -1,0 +1,10 @@
+domain: memory
+description: Distributed Agent Session Memory Ledger with temporal decay characteristics
+aggregates:
+  - ShortTermSession
+  - LongTermFact
+  - ExtractedSummary
+events:
+  - FactExtracted
+  - MemoryDecayed
+  - ContextHydrated

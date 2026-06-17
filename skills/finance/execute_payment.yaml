@@ -1,0 +1,26 @@
+name: execute_payment
+
+version: 1.0
+
+permissions:
+  - finance:pay
+
+inputs:
+  invoice_id:
+    type: uuid
+
+outputs:
+  payment_id:
+    type: uuid
+
+preconditions:
+  - three_way_match_passed
+
+writes:
+  - finance.payment
+
+approval_rules:
+  amount_gt_100000:
+    finance_approval: true
+
+audit: true
